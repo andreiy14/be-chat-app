@@ -154,12 +154,13 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @UseGuards(WsJwtAuthGuard)
-  @SubscribeMessage('typing')
-  async handleTyping(
+  @SubscribeMessage('user-typing')
+  handleTyping(
     @MessageBody() data: { roomId: string; isTyping: boolean },
     @ConnectedSocket() client: Socket,
   ) {
-    const user = (client as any).user;
+    console.log('user typing');
+    const user = (client as AuthenticatedSocket).user;
     const { roomId, isTyping } = data;
 
     // Notify others in the room about typing status
