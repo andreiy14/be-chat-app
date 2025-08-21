@@ -23,7 +23,7 @@ export class AuthService {
 
   login(user: User | Omit<User, 'password_hash'>) {
     const payload = { email: user.email, sub: user.id };
-    return {
+    const userData = {
       access_token: this.jwtService.sign(payload),
       user: {
         id: user.id,
@@ -34,6 +34,7 @@ export class AuthService {
         avatar_url: user.avatar_url,
       },
     };
+    return userData;
   }
 
   async hashPassword(password: string): Promise<string> {

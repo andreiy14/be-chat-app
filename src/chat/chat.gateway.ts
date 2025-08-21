@@ -56,6 +56,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   constructor(private chatService: ChatService) {}
 
   handleConnection(client: Socket) {
+    client.emit('connected', {
+      userId: client.id,
+      username: 'Guest',
+    });
     console.log(`Client connected: ${client.id}`);
   }
 
@@ -155,20 +159,20 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   @UseGuards(WsJwtAuthGuard)
   @SubscribeMessage('user-typing')
-  handleTyping(
-    @MessageBody() data: { roomId: string; isTyping: boolean },
+  async handleTyping(
+    @MessageBody() data: { chatId: string; isTyping: boolean },
     @ConnectedSocket() client: Socket,
   ) {
-    console.log('user typing');
-    const user = (client as AuthenticatedSocket).user;
-    const { roomId, isTyping } = data;
+    const { chatId, isTyping } = data;
 
+    await client.join(chatId);
+    // get user from connected users
     // Notify others in the room about typing status
-    client.to(roomId).emit('userTyping', {
-      userId: user.id,
-      username: user.username,
+    this.server.to(chatId).emit('user-typing', {
+      userId: client.id,
+      username: 'Guest',
       isTyping,
-      roomId,
+      chatId,
     });
   }
 

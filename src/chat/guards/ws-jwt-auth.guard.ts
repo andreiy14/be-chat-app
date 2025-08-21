@@ -37,10 +37,6 @@ export class WsJwtAuthGuard implements CanActivate {
   }
 
   private extractTokenFromHeader(client: Socket): string | undefined {
-    console.log('client', client.handshake);
-    console.log('Handshake auth:', client.handshake.auth);
-    console.log('Handshake headers:', client.handshake.headers);
-
     // Try multiple sources for the token
     let auth: string | undefined = undefined;
 
@@ -58,8 +54,6 @@ export class WsJwtAuthGuard implements CanActivate {
     if (!auth && client.handshake.query?.token) {
       auth = String(client.handshake.query.token);
     }
-
-    console.log('Extracted auth:', auth);
 
     if (!auth) {
       console.log('No auth token found in handshake');
